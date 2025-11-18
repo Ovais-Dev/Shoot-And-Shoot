@@ -1,29 +1,44 @@
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody))]
 public class Player : MonoBehaviour
 {
+    
+
     [Header("Movement")]
     [SerializeField] float moveSpeed = 5f;
     [SerializeField] float jumpForce = 10f;
 
-    Rigidbody rb;
     Vector2 moveInput;
     Vector2 pointerInput;
     int layerMask;
     bool isGrounded;
 
+    Rigidbody rb;
+    PlayerDynamics playerDynamic;
     void Start()
     {
         rb = GetComponent<Rigidbody>();
         rb.interpolation = RigidbodyInterpolation.Interpolate;
         layerMask = ~LayerMask.GetMask("Player");
+        playerDynamic = GetComponent<PlayerDynamics>();    
     }
 
     public void OnMove(InputAction.CallbackContext context) => moveInput = context.ReadValue<Vector2>();
     public void OnPointer(InputAction.CallbackContext context) => pointerInput = context.ReadValue<Vector2>();
 
+    public void OnDash(InputAction.CallbackContext context)
+    {
+        //if(context.performed && !playerDynamic.dashing)
+        if(!playerDynamic.dashing)
+        {
+            Vector3 direction = new Vector3(moveInput.x, 0, moveInput.y);
+            direction = transform.TransformDirection(direction);
+            GetComponent<PlayerDynamics>().Dash(direction);
+        }    
+    }
     void FixedUpdate()
     {
         Move();

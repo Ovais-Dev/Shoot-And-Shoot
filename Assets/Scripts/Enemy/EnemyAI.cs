@@ -15,7 +15,7 @@ public class EnemyAI : MonoBehaviour
     private Vector3 originPos;            // initial position
     private Vector3 patrolTarget;         // current patrol destination
 
-    private enum State { Patrolling, Chasing, Returning }
+    private enum State { Patrolling, Chasing}
     private State currentState;
 
     void Start()
@@ -40,21 +40,15 @@ public class EnemyAI : MonoBehaviour
         else if (currentState == State.Chasing && distToPlayer > chaseRange)
         {
             // Player left the range → return to base
-            currentState = State.Returning;
+            currentState = State.Patrolling;
+            originPos = transform.position;
+            PickNewPatrolPoint();
             agent.SetDestination(originPos);
             return;
         }
 
         // --- RETURNING TO ORIGIN ---
-        if (currentState == State.Returning)
-        {
-            if (Vector3.Distance(transform.position, originPos) <= 1f)
-            {
-                currentState = State.Patrolling;
-                PickNewPatrolPoint();
-            }
-            return;
-        }
+       
 
         // --- PATROLLING ---
         if (currentState == State.Patrolling)

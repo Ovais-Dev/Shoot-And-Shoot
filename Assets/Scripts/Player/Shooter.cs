@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 public class Shooter : MonoBehaviour
 {
+    public float damage = 2f;
     public float range = 100f;
     public Transform aimPoint;
     public LayerMask hitMask;
@@ -10,6 +11,7 @@ public class Shooter : MonoBehaviour
     public Camera cam;
     [SerializeField]private float delayBetweenShots = 0.5f;
     [SerializeField] private ParticleSystem muzzleFlash;
+    [SerializeField] private GameObject hitEffect;
     [SerializeField] private GameObject shootLightEffect;
     float lastShotTime = 0f;
 
@@ -56,7 +58,8 @@ public class Shooter : MonoBehaviour
 
             if (Physics.Raycast(aimPoint.position, dir, out RaycastHit hit, range, hitMask))
             {
-                Debug.Log("Hit: " + hit.collider.name);
+                hit.collider.GetComponent<EnemyHealth>()?.TakeDamage(damage);
+                Instantiate(hitEffect,hit.point,Quaternion.identity);
             }
 
             // Debug
